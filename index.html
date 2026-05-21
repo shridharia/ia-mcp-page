@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IA MCP for Planning and Execution | Impact Analytics</title>
+  <meta name="description" content="Connect your retail planning system to Claude, ChatGPT, and Copilot. Ask questions, trigger workflows, and act on live plan data instantly." />
+
+  <link rel="icon" type="image/png" href="assets/logo-square.png" />
+
+  <!-- Brand fonts: Spectral Light (ABC Otto fallback) for headlines, Inter Tight for body -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;1,300&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================
+       IA Brand Tokens
+       ========================================================= */
+    :root {
+      --impact-blue: #264CD7;
+      --impact-blue-dark: #1a3aa8;
+      --off-white: #F4F4F6;
+      --black: #1C1B1B;
+      --white: #FFFFFF;
+      --accent-orange: #FF6F1C;
+      --gray-1: #E4E4E4;
+      --gray-2: #D7D6D2;
+      --gray-3: #B3B2AD;
+
+      --serif: "Spectral", "ABC Otto", Georgia, serif;
+      --sans: "Inter Tight", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+
+      --max-width: 1200px;
+      --section-pad-y: clamp(64px, 8vw, 120px);
+    }
+
+    /* =========================================================
+       Reset and base
+       ========================================================= */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      font-weight: 400;
+      color: var(--black);
+      background: var(--off-white);
+      line-height: 1.6;
+      font-size: 18px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--serif);
+      font-weight: 300;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+      margin: 0 0 24px;
+      color: var(--black);
+    }
+    h1 { font-size: clamp(40px, 6vw, 72px); }
+    h2 { font-size: clamp(32px, 4.5vw, 56px); }
+    h3 { font-size: clamp(24px, 2.5vw, 32px); }
+    h4 { font-size: 20px; font-family: var(--sans); font-weight: 500; letter-spacing: 0; }
+
+    p { margin: 0 0 16px; }
+    a { color: var(--impact-blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .eyebrow {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--impact-blue);
+      margin-bottom: 16px;
+    }
+
+    /* =========================================================
+       Buttons
+       ========================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      font-family: var(--sans);
+      font-size: 16px;
+      font-weight: 500;
+      border-radius: 4px;
+      transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-primary {
+      background: var(--impact-blue);
+      color: var(--white);
+    }
+    .btn-primary:hover {
+      background: var(--impact-blue-dark);
+      text-decoration: none;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(38, 76, 215, 0.25);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--impact-blue);
+      border: 1px solid var(--impact-blue);
+    }
+    .btn-secondary:hover {
+      background: var(--impact-blue);
+      color: var(--white);
+      text-decoration: none;
+    }
+    .btn .arrow {
+      transition: transform 0.2s ease;
+    }
+    .btn:hover .arrow { transform: translateX(4px); }
+
+    /* =========================================================
+       Header
+       ========================================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(244, 244, 246, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--gray-1);
+    }
+    .site-header .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 16px;
+      padding-bottom: 16px;
+    }
+    .site-header img { height: 32px; width: auto; }
+    .site-nav { display: flex; gap: 32px; align-items: center; }
+    .site-nav a {
+      color: var(--black);
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .site-nav a:hover { color: var(--impact-blue); text-decoration: none; }
+    @media (max-width: 768px) {
+      .site-nav a:not(.btn) { display: none; }
+    }
+
+    /* =========================================================
+       Hero
+       ========================================================= */
+    .hero {
+      position: relative;
+      padding: clamp(80px, 12vw, 160px) 0 var(--section-pad-y);
+      overflow: hidden;
+    }
+    .hero-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--gray-1) 1px, transparent 1px),
+        linear-gradient(90deg, var(--gray-1) 1px, transparent 1px);
+      background-size: 64px 64px;
+      opacity: 0.4;
+      mask-image: radial-gradient(ellipse at top, rgba(0,0,0,0.6), transparent 70%);
+      -webkit-mask-image: radial-gradient(ellipse at top, rgba(0,0,0,0.6), transparent 70%);
+      pointer-events: none;
+    }
+    .hero .container { position: relative; }
+    .hero-content { max-width: 820px; }
+    .hero h1 {
+      margin-bottom: 32px;
+    }
+    .hero h1 .accent {
+      color: var(--impact-blue);
+      font-style: italic;
+    }
+    .hero-lead {
+      font-size: clamp(18px, 1.8vw, 22px);
+      line-height: 1.5;
+      max-width: 720px;
+      color: #333;
+      margin-bottom: 40px;
+    }
+    .hero-ctas {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+    .hero-compat {
+      font-size: 14px;
+      color: var(--gray-3);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hero-compat strong { color: var(--black); font-weight: 500; }
+
+    /* =========================================================
+       Sections
+       ========================================================= */
+    section {
+      padding: var(--section-pad-y) 0;
+    }
+    .section-header {
+      max-width: 760px;
+      margin-bottom: 64px;
+    }
+    .section-blue {
+      background: var(--impact-blue);
+      color: var(--white);
+      position: relative;
+      overflow: hidden;
+    }
+    .section-blue h2, .section-blue h3 { color: var(--white); }
+    .section-blue .eyebrow { color: rgba(255,255,255,0.7); }
+    .section-blue p { color: rgba(255,255,255,0.9); }
+    .section-blue::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
+      background-size: 64px 64px;
+      pointer-events: none;
+    }
+    .section-blue .container { position: relative; z-index: 1; }
+
+    /* The Problem */
+    .problem-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: start;
+    }
+    @media (max-width: 768px) {
+      .problem-grid { grid-template-columns: 1fr; gap: 32px; }
+    }
+    .problem-stat {
+      font-family: var(--serif);
+      font-size: clamp(48px, 6vw, 80px);
+      font-weight: 300;
+      line-height: 1;
+      color: var(--impact-blue);
+      margin-bottom: 16px;
+    }
+
+    /* MCP explainer */
+    .mcp-callout {
+      background: var(--white);
+      border-radius: 8px;
+      padding: clamp(32px, 5vw, 64px);
+      border: 1px solid var(--gray-1);
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    /* Capability cards */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+    .feature-card {
+      background: var(--white);
+      border: 1px solid var(--gray-1);
+      border-radius: 8px;
+      padding: 32px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(28, 27, 27, 0.08);
+      border-color: var(--impact-blue);
+    }
+    .feature-card h3 {
+      font-family: var(--sans);
+      font-weight: 500;
+      font-size: 20px;
+      margin-bottom: 12px;
+      color: var(--black);
+    }
+    .feature-card p { font-size: 15px; color: #555; margin: 0; }
+    .feature-card .feature-num {
+      font-family: var(--serif);
+      font-size: 32px;
+      color: var(--impact-blue);
+      display: block;
+      margin-bottom: 16px;
+      line-height: 1;
+    }
+
+    /* Steps */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      counter-reset: step;
+    }
+    @media (max-width: 768px) { .steps { grid-template-columns: 1fr; } }
+    .step {
+      position: relative;
+      padding: 40px 32px;
+      background: var(--off-white);
+      border-radius: 8px;
+      border-left: 3px solid var(--impact-blue);
+    }
+    .step-num {
+      font-family: var(--serif);
+      font-size: 48px;
+      font-weight: 300;
+      color: var(--impact-blue);
+      line-height: 1;
+      margin-bottom: 16px;
+      display: block;
+    }
+    .step h3 {
+      font-family: var(--sans);
+      font-weight: 500;
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+    .step p { color: #555; font-size: 15px; margin: 0; }
+
+    /* Story / use case */
+    .story-card {
+      background: var(--white);
+      border-radius: 12px;
+      padding: clamp(40px, 6vw, 72px);
+      border: 1px solid var(--gray-1);
+      position: relative;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .story-card .timestamp {
+      display: inline-block;
+      font-family: var(--sans);
+      font-weight: 500;
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--impact-blue);
+      background: rgba(38, 76, 215, 0.08);
+      padding: 6px 12px;
+      border-radius: 4px;
+      margin-bottom: 24px;
+    }
+    .story-card .quote {
+      font-family: var(--serif);
+      font-size: clamp(20px, 2.2vw, 26px);
+      line-height: 1.5;
+      color: var(--black);
+      margin: 24px 0;
+      font-style: italic;
+    }
+    .story-card .closer {
+      font-family: var(--serif);
+      font-size: 20px;
+      color: var(--impact-blue);
+      font-style: italic;
+      margin-top: 32px;
+    }
+
+    /* Audience */
+    .audience-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+    }
+    .audience-card {
+      padding: 32px;
+      background: var(--white);
+      border-radius: 8px;
+      border-top: 4px solid var(--impact-blue);
+    }
+    .audience-card h3 {
+      font-family: var(--sans);
+      font-weight: 500;
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+    .audience-card p { font-size: 15px; color: #555; margin: 0; }
+
+    /* Business case stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 32px;
+    }
+    .stat-block .stat-num {
+      font-family: var(--serif);
+      font-size: clamp(48px, 5vw, 64px);
+      font-weight: 300;
+      line-height: 1;
+      color: var(--white);
+      margin-bottom: 12px;
+      display: block;
+    }
+    .stat-block p { font-size: 16px; margin: 0; }
+
+    /* Checklist */
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 48px;
+    }
+    .check-item {
+      display: flex;
+      gap: 16px;
+      align-items: start;
+      padding: 20px;
+      background: var(--white);
+      border-radius: 6px;
+      border: 1px solid var(--gray-1);
+    }
+    .check-icon {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--impact-blue);
+      color: var(--white);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .check-item h4 {
+      font-size: 15px;
+      margin: 0 0 4px;
+      color: var(--black);
+    }
+    .check-item p { font-size: 14px; color: #555; margin: 0; }
+
+    /* Pull quote section */
+    .pullquote {
+      background: var(--white);
+      border-radius: 12px;
+      padding: clamp(40px, 6vw, 72px);
+      border-left: 4px solid var(--impact-blue);
+      max-width: 880px;
+      margin: 0 auto;
+    }
+    .pullquote h2 {
+      font-size: clamp(28px, 3.5vw, 40px);
+      margin-bottom: 24px;
+    }
+    .pullquote-tag {
+      font-family: var(--sans);
+      font-weight: 500;
+      font-size: 18px;
+      color: var(--impact-blue);
+      margin-top: 24px;
+      font-style: italic;
+    }
+
+    /* FAQ */
+    .faq-list {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+    .faq-item {
+      border-bottom: 1px solid var(--gray-1);
+    }
+    .faq-item summary {
+      padding: 24px 0;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-weight: 500;
+      font-size: 18px;
+      color: var(--black);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      transition: color 0.2s ease;
+    }
+    .faq-item summary:hover { color: var(--impact-blue); }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after {
+      content: "+";
+      font-family: var(--serif);
+      font-size: 28px;
+      color: var(--impact-blue);
+      transition: transform 0.2s ease;
+      line-height: 1;
+    }
+    .faq-item[open] summary::after { content: "−"; }
+    .faq-item .faq-body {
+      padding: 0 0 24px;
+      color: #555;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    /* CTA section */
+    .cta-final {
+      text-align: center;
+    }
+    .cta-final h2 { max-width: 720px; margin-left: auto; margin-right: auto; }
+    .cta-final p {
+      max-width: 600px;
+      margin: 0 auto 40px;
+      font-size: 18px;
+      color: #555;
+    }
+
+    /* Footer */
+    .site-footer {
+      padding: 48px 0 32px;
+      border-top: 1px solid var(--gray-1);
+      color: var(--gray-3);
+      font-size: 14px;
+    }
+    .site-footer .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .site-footer img { height: 24px; opacity: 0.7; }
+
+    /* =========================================================
+       Reveal animation
+       ========================================================= */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container">
+      <a href="#top" aria-label="Impact Analytics home">
+        <img src="assets/logo.png" alt="Impact Analytics" />
+      </a>
+      <nav class="site-nav">
+        <a href="#capabilities">Capabilities</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#security">Security</a>
+        <a href="#faq">FAQ</a>
+        <a href="#cta" class="btn btn-primary">Talk to Our Team <span class="arrow">→</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-grid-bg"></div>
+      <div class="container">
+        <div class="hero-content reveal">
+          <p class="eyebrow">Introducing IA MCP</p>
+          <h1>Your planning platform <span class="accent">just got a voice.</span></h1>
+          <p class="hero-lead">
+            Impact Analytics MCP connects your entire retail planning system, covering Financial, Assortment, Item, Allocation, Order, and Price &amp; Promo, directly to AI agents like Claude and ChatGPT. Ask questions, trigger workflows, and act on live data. No middleware. No manual exports. No waiting.
+          </p>
+          <div class="hero-ctas">
+            <a href="#cta" class="btn btn-primary">Talk to Our Team <span class="arrow">→</span></a>
+            <a href="#" class="btn btn-secondary">Read the Docs <span class="arrow">→</span></a>
+          </div>
+          <p class="hero-compat">
+            <strong>Works natively with:</strong> Claude · ChatGPT · Microsoft Copilot · Cursor · Any MCP-compatible agent
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- The Problem -->
+    <section>
+      <div class="container">
+        <div class="problem-grid">
+          <div class="reveal">
+            <p class="eyebrow">The Problem</p>
+            <h2>Your planning data is powerful. Getting to it isn't.</h2>
+          </div>
+          <div class="reveal">
+            <p>Planners, directors, and executives spend hours pulling reports, chasing numbers across apps, and waiting for analysts to surface answers. The decisions are time-sensitive. The data exists. The gap is access.</p>
+            <p>Every day that gap costs you speed, margin, and competitive edge.</p>
+            <p><strong>Impact Analytics MCP closes it. Permanently.</strong></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MCP Explainer -->
+    <section style="background: var(--white); border-top: 1px solid var(--gray-1); border-bottom: 1px solid var(--gray-1);">
+      <div class="container">
+        <div class="mcp-callout reveal">
+          <p class="eyebrow">For the Technically Curious</p>
+          <h2>MCP is the new standard for connecting AI to your business systems.</h2>
+          <p>Model Context Protocol (MCP) is an open standard that lets AI assistants like Claude or ChatGPT connect directly to the systems where your business data and logic live, and act on them in real time.</p>
+          <p>Think of it as giving your AI agent a live, secure line into Impact Analytics. Not a screenshot. Not a CSV export. Not a stale data warehouse sync. The real thing. Live, governed, and grounded in your actual plan.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why Different -->
+    <section id="capabilities">
+      <div class="container">
+        <div class="section-header reveal">
+          <p class="eyebrow">Why IA MCP Is Different</p>
+          <h2>Your AI agent runs on IA's brain, not raw data.</h2>
+          <p style="font-size: 18px; color: #555;">Most AI integrations hand your agent a firehose of unprocessed records and hope for the best. IA MCP works differently. Every response your agent returns is grounded in data that has already been cleaned, validated, and processed through Impact Analytics' proprietary planning and optimization engine.</p>
+        </div>
+
+        <div class="feature-grid">
+          <div class="feature-card reveal">
+            <span class="feature-num">01</span>
+            <h3>Demand Forecasting</h3>
+            <p>Forward-looking sell-through signals built from your own sales history, not generic market averages.</p>
+          </div>
+          <div class="feature-card reveal">
+            <span class="feature-num">02</span>
+            <h3>Allocation Optimization</h3>
+            <p>Constraint-aware distribution logic that accounts for pack rules, DC capacity, and store-level needs.</p>
+          </div>
+          <div class="feature-card reveal">
+            <span class="feature-num">03</span>
+            <h3>Price &amp; Promo Intelligence</h3>
+            <p>Markdown cadence and promotional lift models baked into every number your agent touches.</p>
+          </div>
+          <div class="feature-card reveal">
+            <span class="feature-num">04</span>
+            <h3>Financial Plan Reconciliation</h3>
+            <p>OTB, receipt flow, and margin targets already aligned to your fiscal calendar and business hierarchy.</p>
+          </div>
+          <div class="feature-card reveal">
+            <span class="feature-num">05</span>
+            <h3>SizeSmart</h3>
+            <p>Size curve intelligence derived from style, channel, and store-cluster patterns unique to your assortment.</p>
+          </div>
+          <div class="feature-card reveal" style="background: var(--impact-blue); color: var(--white); border-color: var(--impact-blue);">
+            <span class="feature-num" style="color: var(--white);">★</span>
+            <h3 style="color: var(--white);">This is your AI reading the output of a planning system tuned to your business.</h3>
+            <p style="color: rgba(255,255,255,0.85);">Not a spreadsheet. A live, intelligent layer.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" style="background: var(--white); border-top: 1px solid var(--gray-1); border-bottom: 1px solid var(--gray-1);">
+      <div class="container">
+        <div class="section-header reveal" style="text-align: center; margin-left: auto; margin-right: auto;">
+          <p class="eyebrow">Simple to Deploy</p>
+          <h2>Powerful from day one.</h2>
+        </div>
+        <div class="steps">
+          <div class="step reveal">
+            <span class="step-num">1</span>
+            <h3>Generate Key</h3>
+            <p>Generate an API key from your IA platform in a few clicks.</p>
+          </div>
+          <div class="step reveal">
+            <span class="step-num">2</span>
+            <h3>Connect</h3>
+            <p>Paste the key into Claude, ChatGPT, or any MCP-compatible agent.</p>
+          </div>
+          <div class="step reveal">
+            <span class="step-num">3</span>
+            <h3>Ask</h3>
+            <p>Start talking to your planning data instantly.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Capabilities list -->
+    <section>
+      <div class="container">
+        <div class="section-header reveal">
+          <p class="eyebrow">Capabilities</p>
+          <h2>What becomes possible.</h2>
+        </div>
+        <div class="feature-grid">
+          <div class="feature-card reveal">
+            <h3>Ask Anything About Your Plan</h3>
+            <p>"What's my OTB variance vs LY for Q3 in Womens?" Answered instantly, grounded in your live plan.</p>
+          </div>
+          <div class="feature-card reveal">
+            <h3>Automate Repetitive Planning Work</h3>
+            <p>Exception management, reforecast triggers, and scenario comparisons delegated to an agent and executed in seconds.</p>
+          </div>
+          <div class="feature-card reveal">
+            <h3>Cross-App Intelligence</h3>
+            <p>Span Financial Plan, Assortment, Allocation, and Price without switching apps or exporting a single file.</p>
+          </div>
+          <div class="feature-card reveal">
+            <h3>Executive-Ready Recaps</h3>
+            <p>Business reviews, variance narratives, and board-ready summaries generated automatically from live plan data.</p>
+          </div>
+          <div class="feature-card reveal">
+            <h3>Works With Agents You Already Use</h3>
+            <p>Claude, ChatGPT, Copilot. Connect once. Use everywhere your team already works.</p>
+          </div>
+          <div class="feature-card reveal">
+            <h3>Full Planning Domain Coverage</h3>
+            <p>Financial, Assortment, Item, Allocation, Order, and Price &amp; Promo. One connection covers your entire planning stack.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- See It In Practice -->
+    <section style="background: var(--white); border-top: 1px solid var(--gray-1); border-bottom: 1px solid var(--gray-1);">
+      <div class="container">
+        <div class="section-header reveal" style="text-align: center; margin-left: auto; margin-right: auto;">
+          <p class="eyebrow">See It in Practice</p>
+          <h2>Monday morning. 8:47am. No analyst required.</h2>
+        </div>
+        <div class="story-card reveal">
+          <span class="timestamp">8:47 AM · Monday</span>
+          <p>A Planning Director opens Claude before the weekly review. She types:</p>
+          <p class="quote">"Show me my top OTB exceptions for Q3 Womens and flag anything more than 15% off plan."</p>
+          <p>In seconds, IA MCP pulls live data across her Assortment and Financial plans, surfaces seven exceptions, and ranks them by margin impact. Two categories need an immediate reforecast. She shares the summary with her team before the meeting starts.</p>
+          <p class="closer">What used to take half a day of analyst work, done before her first coffee.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Audience -->
+    <section>
+      <div class="container">
+        <div class="section-header reveal">
+          <p class="eyebrow">Audience</p>
+          <h2>Built for every seat at the planning table.</h2>
+        </div>
+        <div class="audience-grid">
+          <div class="audience-card reveal">
+            <h3>CIOs &amp; CTOs</h3>
+            <p>One secure, governable AI layer across your entire planning stack. Full audit trail. Zero new governance overhead.</p>
+          </div>
+          <div class="audience-card reveal">
+            <h3>Planning Directors &amp; VPs</h3>
+            <p>Stop waiting for analyst pulls. Get answers in the flow of work, grounded in your live plan.</p>
+          </div>
+          <div class="audience-card reveal">
+            <h3>Merchandising &amp; Allocation Teams</h3>
+            <p>Scenario test, exception flag, and act, all inside the AI assistant your team already uses.</p>
+          </div>
+          <div class="audience-card reveal">
+            <h3>Consultants &amp; System Integrators</h3>
+            <p>Plug IA into any agentic workflow through a single IA connection. Build faster. Deliver more.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Business Case -->
+    <section class="section-blue">
+      <div class="container">
+        <div class="section-header reveal">
+          <p class="eyebrow">The Business Case</p>
+          <h2>Time spent finding answers is time not spent making decisions.</h2>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-block reveal">
+            <span class="stat-num">60-70%</span>
+            <p>Reduction in ad-hoc analysis time reported by planning teams.</p>
+          </div>
+          <div class="stat-block reveal">
+            <span class="stat-num">30 min</span>
+            <p>Business reviews that previously took half a day.</p>
+          </div>
+          <div class="stat-block reveal">
+            <span class="stat-num">On-demand</span>
+            <p>Exception management cycles that used to run weekly.</p>
+          </div>
+          <div class="stat-block reveal">
+            <span class="stat-num">+ Margin</span>
+            <p>Faster decisions mean fewer stockouts, tighter OTB, and better margin capture.</p>
+          </div>
+        </div>
+        <p style="margin-top: 56px; font-size: 18px; max-width: 600px;">The ROI isn't theoretical. It shows up in your next planning cycle.</p>
+      </div>
+    </section>
+
+    <!-- CIO Checklist -->
+    <section id="security">
+      <div class="container">
+        <div class="section-header reveal">
+          <p class="eyebrow">For the CIO's Checklist</p>
+          <h2>Secure by design. Governed from day one.</h2>
+        </div>
+        <div class="checklist">
+          <div class="check-item reveal">
+            <span class="check-icon">✓</span>
+            <div>
+              <h4>SSO &amp; Identity</h4>
+              <p>Okta, Google, or Microsoft Entra ID. No new credentials.</p>
+            </div>
+          </div>
+          <div class="check-item reveal">
+            <span class="check-icon">✓</span>
+            <div>
+              <h4>Role-Based Permissions</h4>
+              <p>Your existing IA roles carry over. Nothing to reconfigure.</p>
+            </div>
+          </div>
+          <div class="check-item reveal">
+            <span class="check-icon">✓</span>
+            <div>
+              <h4>Audit Trail</h4>
+              <p>Every query logged by user, time, and action.</p>
+            </div>
+          </div>
+          <div class="check-item reveal">
+            <span class="check-icon">✓</span>
+            <div>
+              <h4>Data Residency</h4>
+              <p>Data stays in IA's environment and is never used to train third-party models.</p>
+            </div>
+          </div>
+          <div class="check-item reveal">
+            <span class="check-icon">✓</span>
+            <div>
+              <h4>SOC 2 Compliant</h4>
+              <p>MCP access is covered under IA's existing SOC 2 framework.</p>
+            </div>
+          </div>
+          <div class="check-item reveal">
+            <span class="check-icon">✓</span>
+            <div>
+              <h4>Zero New Governance Overhead</h4>
+              <p>One connection point. Everything else inherits existing controls.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pull Quote -->
+    <section style="background: var(--white); border-top: 1px solid var(--gray-1); border-bottom: 1px solid var(--gray-1);">
+      <div class="container">
+        <div class="pullquote reveal">
+          <h2>The planning system stays. The friction doesn't.</h2>
+          <p>IA MCP is not a replacement for your planning platform or your planning team. The IA UI remains where deep, heads-down planning happens: scenario building, plan approval, item setup, and allocation runs.</p>
+          <p>MCP is the intelligence layer that sits on top. It gives every person in your organization, from the planner to the CEO, the ability to access, interrogate, and act on planning data in natural language, without needing to be inside the application.</p>
+          <p class="pullquote-tag">Your planners keep their power. Everyone else gets access to the answers.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="container">
+        <div class="section-header reveal" style="text-align: center; margin-left: auto; margin-right: auto;">
+          <p class="eyebrow">FAQ</p>
+          <h2>Frequently Asked Questions</h2>
+        </div>
+        <div class="faq-list reveal">
+          <details class="faq-item">
+            <summary>What is MCP?</summary>
+            <div class="faq-body">
+              Model Context Protocol is an open standard that lets AI agents connect to the systems where your business data and logic live. Supported by Claude, ChatGPT, Microsoft Copilot, and a fast-growing list of platforms.
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Which AI agents work with IA MCP?</summary>
+            <div class="faq-body">
+              Any MCP-compatible client. Today: Claude, ChatGPT, Microsoft Copilot Studio, and Cursor. More as the ecosystem grows.
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Is my planning data secure?</summary>
+            <div class="faq-body">
+              Yes. Authentication runs through your existing SSO provider. Every query is permission-scoped to the requesting user. Data never leaves IA's environment and is never used to train third-party models.
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Does this replace the IA planning UI?</summary>
+            <div class="faq-body">
+              No. The IA UI is where planning happens. MCP is the conversational intelligence layer that gives everyone in your organization access to planning answers without needing to be inside the application.
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>How long does setup take?</summary>
+            <div class="faq-body">
+              Your implementation team will get you set up quickly as part of onboarding.
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>What planning apps are covered?</summary>
+            <div class="faq-body">
+              All of them. Financial Planning, Assortment Planning, Item Planning, Allocation, Order Planning, and Price &amp; Promo Planning are accessible through a single connection.
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section id="cta" class="section-blue">
+      <div class="container cta-final">
+        <div class="reveal">
+          <p class="eyebrow">Get Started</p>
+          <h2>Ready to put your planning data to work?</h2>
+          <p>The fastest path from data to decision starts here. Connect your AI agent to Impact Analytics in minutes and give your entire organization access to the answers that live inside your plan.</p>
+          <a href="#" class="btn btn-primary" style="background: var(--white); color: var(--impact-blue);">Talk to Our Team <span class="arrow">→</span></a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <img src="assets/logo.png" alt="Impact Analytics" />
+      <p>&copy; 2026 Impact Analytics. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Reveal on scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+  </script>
+</body>
+</html>
